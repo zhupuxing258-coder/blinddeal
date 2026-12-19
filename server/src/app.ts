@@ -45,6 +45,11 @@ export function createApp(options: { config?: Config, statePath?: string, webDis
       return res.status(400).json({ mode, error: 'Invalid request' })
     if (err?.status === 413 || err?.status === 415)
       return res.status(err.status).json({ mode, error: 'Unsupported request body' })
+    if (/InsufficientCredit/i.test(String(err?.message ?? '')))
+      return res.status(402).json({
+        mode,
+        error: 'This DID needs T3N Testnet credits. Sign in with a funded T3N Developer Key (Manage identity) or try a 30-sec Solo House Challenge.'
+      })
     res.status(mode === 'live' ? 502 : 500).json({ mode, error: 'Request failed' })
   }
   app.use(errors)

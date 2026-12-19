@@ -43,12 +43,22 @@ class LiveIndex extends Ledger {
 
 export class Desk {
   readonly ledger: EnclaveSimulator | LiveIndex
+  readonly arena: EnclaveSimulator
   readonly agentDid: string
   private usage?: { until: number, value: ReturnType<typeof fetchLiveUsageReport> }
   constructor(readonly config: Config, path: string) {
-    this.ledger = config.mode === 'simulator' ? new EnclaveSimulator(path)
-      : new LiveIndex(path, emptyLedger('live:' + config.contractName))
+    if (config.mode === 'simulator') {
+      const sim = new EnclaveSimulator(path)
+      this.ledger = sim
+      this.arena = sim
+    } else {
+      this.ledger = new LiveIndex(path, emptyLedger('live:' + config.contractName))
+      this.arena = new EnclaveSimulator(path === ':memory:' ? ':memory:' : path.replace(/\.json$/, '-arena.json'))
+    }
     this.agentDid = config.mode === 'simulator' ? simulatorAgent : config.agentDid
+  }
+  isArenaRoom(roomId: string) {
+    return this.config.mode === 'live' && this.arena.hasRoom(roomId)
   }
   async call<K extends Action>(session: Session, fn: K, input: unknown): Promise<Output<K>> {
     const { did, t3n } = session

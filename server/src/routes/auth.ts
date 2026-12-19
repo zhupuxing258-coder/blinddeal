@@ -10,6 +10,9 @@ export function route(fn: (req: Request, res: Response) => Promise<unknown>): Re
   return (req, res, next) => { void fn(req, res).catch(next) }
 }
 const display = z.object({ displayName: publicText.optional() }).strict()
+const keySchema = display.extend({
+  privateKey: z.string().trim().regex(/^(0x)?[0-9a-fA-F]{64}$/),
+}).strict()
 const startSchema = z.object({ email: z.string().trim().email().max(254).toLowerCase() }).strict()
 const verifySchema = startSchema.extend({
   ...display.shape, challengeId: z.string().max(128).optional(),
@@ -87,6 +90,14 @@ export function authRoutes(app: Express, desk: Desk) {
     const identity = mode === 'live' ? await authenticateEphemeralDid(wallet.getPrivateKey().toString('hex').padStart(64, '0'))
       : { did: 'did:t3n:' + sha256(pub).slice(0, 40) }
     issue(res, identity, displayName)
+  }))
+  app.post('/api/auth/t3n-key', route(async (req, res) => {
+    const { privateKey, displayName } = keySchema.parse(req.body ?? {})
+    const hex = privateKey.replace(/^0x/i, '').toLowerCase()
+    const identity = mode === 'live'
+      ? await authenticateEphemeralDid('0x' + hex)
+      : { did: 'did:t3n:' + sha256(Buffer.from(hex, 'hex')).slice(0, 40) }
+    issue(res, identity, displayName ?? 'T3N Builder')
   }))
   const paths = (action: string) => ['/api/auth/email/' + action, '/api/auth/email-otp/' + action]
   app.post(paths('start'), route(async (req, res) => {

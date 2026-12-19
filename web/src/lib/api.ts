@@ -13,7 +13,7 @@ export type Health = ModeInfo & {
 type Identity = ModeInfo & {
   token: string, did: string, displayName: string, agentDid: string, expiresAt: number
 }
-export type Session = Identity & { method: 'ephemeral' | 'email' }
+export type Session = Identity & { method: 'ephemeral' | 'email' | 't3n-key' }
 export type Challenge = ModeInfo & { challengeId: string, expiresAt: number, demoCode?: string, notice?: string }
 type Catalog = ModeInfo & {
   templates: typeof templates,
@@ -83,6 +83,9 @@ export const api = {
   templates: () => request<Catalog>('templates'),
   mint: async (displayName?: string) => activate({
     ...await request<Identity>('auth/ephemeral', 'POST', { displayName }), method: 'ephemeral',
+  }),
+  signInWithT3nKey: async (privateKey: string, displayName?: string) => activate({
+    ...await request<Identity>('auth/t3n-key', 'POST', { privateKey, displayName }), method: 't3n-key',
   }),
   start: (email: string) => request<Challenge>('auth/email/start', 'POST', { email }),
   verify: async (email: string, code: string, challengeId: string, displayName?: string) => activate({

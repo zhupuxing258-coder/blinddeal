@@ -69,6 +69,10 @@ function initialState(): State {
 export class EnclaveSimulator extends Ledger<State> {
   constructor(path: string) { super(path, initialState()) }
 
+  hasRoom(room_id: string): boolean {
+    return this.transact(s => Boolean(s.rooms[roomKey(room_id)]))
+  }
+
   createChallenge(id: ChallengeId, room_id: string, did: string): Room {
     const { title, template, unit } = challenges.find(c => c.id === id)!
     const house = houseDid(id)
