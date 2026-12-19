@@ -55,15 +55,20 @@ async function registration(tenant: TenantClient, name: string, config: Config) 
 }
 export function descriptor(name: string, version: string): ContractDescriptorDocument {
   return {
+    schema_version: 1,
     name, version, summary: 'Double-blind negotiation with signed-in participant consent.',
     tags: ['negotiation', 'privacy'], functions: delegated.map(fn => ({
       name: fn, mutates: fn === 'negotiate-room',
       summary: fn === 'negotiate-room' ? 'Settle two sealed mandates and return a redacted receipt.'
         : 'Read participant room status and the current receipt.',
-      input_schema: {
+      auth: { kind: 'delegated' },
+      params_schema: {
         type: 'object', additionalProperties: false, required: ['room_id'],
         properties: { room_id: { type: 'string', pattern: '^[a-zA-Z0-9_.-]{1,128}$' } }
       },
+      returns: { type: 'object', description: 'Redacted BlindDeal TEE response' },
+      errors: [],
+      examples: [],
     }))
   }
 }
