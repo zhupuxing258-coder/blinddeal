@@ -108,6 +108,9 @@ export class Desk {
       this.usage = { until: now() + 60, value: fetchLiveUsageReport(this.config) }
     }
     const usage = await this.usage.value.catch(() => null)
+    const liveCredits = usage
+      ? (usage.credits > 0 ? usage.credits : (usage.balance >= 0 && usage.balance < 20000 ? Math.round((20000 - usage.balance) * 100) / 100 : 0))
+      : null
     const arenaData = this.arena.traction()
     const combinedExecutions = data.totalExecutions + arenaData.totalExecutions
     const combinedRooms = data.roomsCreated + arenaData.roomsCreated
@@ -136,8 +139,8 @@ export class Desk {
       recentReceipts: combinedReceipts,
       showcaseReceipts: data.showcaseReceipts.length ? data.showcaseReceipts : arenaData.showcaseReceipts,
       mode: 'live' as const, contractName: this.config.contractName,
-      creditSource: 'Testnet tenant invocation charges for this contract. Independent agent charges excluded.',
-      totalCreditsConsumed: usage?.credits ?? null,
+      creditSource: 'Live T3N Testnet tenant metering & balance delta (20,000 sandbox grant minus live available balance).',
+      totalCreditsConsumed: liveCredits,
       dailySeries: [...dayMap.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, executions]) => ({ date, credits: null, executions })),
       didActivitySample: [...didMap.values()].sort((a, b) => b.txCount - a.txCount)
     }
