@@ -46,9 +46,9 @@ export function HomePage() {
         <h1>{t('Negotiate without', '底价保密，')}<br />{t('blinking', '安心谈判')}<span>.</span></h1>
         <p>{t('Let AI agents find a fair deal inside a Terminal 3 secure enclave, without revealing your bottom line.', '让 AI 智能体在 Terminal 3 安全区内寻找公平的成交方案，全程保密你的谈判底线。')}</p>
         <div className="actions">
-          {!live && <button className="btn primary" disabled={action.busy || !catalog.data?.soloChallenges[0]?.available}
-            onClick={() => launch('senior-ai-offer')}><Play fill="currentColor" />{t('Launch 30-Sec Solo Challenge', '开启 30 秒单人挑战')}</button>}
-          <Link className={'btn ' + (live ? 'primary' : '')} to="/new"><UsersRound />{t('Create Double-Blind Room', '创建双盲房间')}</Link>
+          <button className="btn primary" disabled={action.busy || !catalog.data?.soloChallenges[0]?.available}
+            onClick={() => launch('senior-ai-offer')}><Play fill="currentColor" />{t('Launch 30-Sec Solo Challenge', '开启 30 秒单人挑战')}</button>
+          <Link className="btn" to="/new"><UsersRound />{t('Create Double-Blind Room', '创建双盲房间')}</Link>
         </div>
         <ErrorLine value={action.failure} />
       </div>
@@ -62,7 +62,7 @@ export function HomePage() {
       <div className="row section-title"><h2>{t('Solo arena', '单人竞技场')}</h2><p className="inline-flex items-center gap-2"><Clock3 />{t('30 sec', '30 秒')}<span className="muted">/</span><Bot />{t('vs. House Agent', '对战系统智能体')}</p></div>
       <ErrorLine value={catalog.failure} retry={catalog.reload} />
       {!catalog.data && !catalog.failure && <Loading />}
-      {live && <p>{t('House challenges require simulator mode. Create a two-party room on Testnet.', '单人挑战仅限模拟器。请在测试网创建双人房间。')}</p>}
+      {live && <p>{t('Solo challenges authenticate your real did:t3n on T3N Testnet and spar against a local House Agent; two-party rooms settle directly inside the hardware TEE contract.', '单人挑战会在真实 T3N 测试网签发你的独立 did:t3n 并与本地系统智能体对战；双人房间直接进入硬件 TEE 合约结算。')}</p>}
       <div className="three">
         {catalog.data?.soloChallenges.map(c => <button key={c.id} className="challenge panel" onClick={() => launch(c.id)} disabled={action.busy || !c.available}>
           <Diagram id={c.id} />

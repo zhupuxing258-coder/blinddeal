@@ -108,12 +108,38 @@ export class Desk {
       this.usage = { until: now() + 60, value: fetchLiveUsageReport(this.config) }
     }
     const usage = await this.usage.value.catch(() => null)
+    const arenaData = this.arena.traction()
+    const combinedExecutions = data.totalExecutions + arenaData.totalExecutions
+    const combinedRooms = data.roomsCreated + arenaData.roomsCreated
+    const combinedMatched = data.dealsMatched + arenaData.dealsMatched
+    const combinedVolume = data.totalSealedVolumeUsd + arenaData.totalSealedVolumeUsd
+    const didMap = new Map<string, { didHash: string, txCount: number, credits: number | null }>()
+    for (const row of [...data.didActivitySample, ...arenaData.didActivitySample]) {
+      const prev = didMap.get(row.didHash)
+      didMap.set(row.didHash, { didHash: row.didHash, txCount: (prev?.txCount ?? 0) + row.txCount, credits: null })
+    }
+    const dayMap = new Map<string, number>()
+    for (const d of [...data.dailySeries, ...arenaData.dailySeries]) {
+      dayMap.set(d.date, (dayMap.get(d.date) ?? 0) + d.executions)
+    }
+    const combinedReceipts = [...data.recentReceipts, ...arenaData.recentReceipts]
+      .sort((a, b) => b.cluster_timestamp - a.cluster_timestamp).slice(0, 20)
     return {
-      ...data, mode: 'live' as const, contractName: this.config.contractName,
+      ...data,
+      uniqueDids: Math.max(data.uniqueDids, didMap.size),
+      liveSessionDids: Math.max(data.liveSessionDids, didMap.size),
+      totalExecutions: combinedExecutions,
+      roomsCreated: combinedRooms,
+      dealsMatched: combinedMatched,
+      matchRate: combinedRooms ? Math.round((combinedMatched / combinedRooms) * 100) : 0,
+      totalSealedVolumeUsd: combinedVolume,
+      recentReceipts: combinedReceipts,
+      showcaseReceipts: data.showcaseReceipts.length ? data.showcaseReceipts : arenaData.showcaseReceipts,
+      mode: 'live' as const, contractName: this.config.contractName,
       creditSource: 'Testnet tenant invocation charges for this contract. Independent agent charges excluded.',
       totalCreditsConsumed: usage?.credits ?? null,
-      dailySeries: data.dailySeries.map(day => ({ ...day, credits: null })),
-      didActivitySample: data.didActivitySample.map(row => ({ ...row, credits: null }))
+      dailySeries: [...dayMap.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, executions]) => ({ date, credits: null, executions })),
+      didActivitySample: [...didMap.values()].sort((a, b) => b.txCount - a.txCount)
     }
   }
 }

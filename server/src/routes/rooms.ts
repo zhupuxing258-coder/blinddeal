@@ -51,7 +51,13 @@ export function roomRoutes(app: Express, desk: Desk, current: Current) {
     res.status(201).json({ mode, room, inviteUrl: publicBaseUrl + '/rooms/' + room_id })
   }))
   app.get('/api/rooms', route(async (req, res) => {
-    res.json({ mode, ...desk.ledger.list(current(req).did) })
+    const did = current(req).did
+    const primary = desk.ledger.list(did)
+    if (mode !== 'live') return res.json({ mode, ...primary })
+    const extraArena = desk.arena.list(did)
+    const seen = new Set(primary.rooms.map(r => r.room_id))
+    const mergedRooms = [...primary.rooms, ...extraArena.rooms.filter(r => !seen.has(r.room_id))]
+    res.json({ mode, rooms: mergedRooms, showcase: primary.showcase.length ? primary.showcase : extraArena.showcase })
   }))
   const path = '/api/rooms/:roomId'
   app.get(path, route(async (req, res) => {
