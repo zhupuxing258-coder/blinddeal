@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: blinddeal
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm --workspace server run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: T3N_MODE
+        value: live
+      - key: T3N_ENVIRONMENT
+        value: testnet
+      - key: BLINDDEAL_CONTRACT_VERSION
+        value: "0.1.0"
+      - key: T3N_API_KEY
+        sync: false
+      - key: AGENT_DID
+        sync: false
+      - key: AGENT_API_KEY
+        sync: false
+      - key: BLINDDEAL_CONTRACT_ID
+        sync: false
+      - key: BLINDDEAL_CONTRACT_NAME
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
