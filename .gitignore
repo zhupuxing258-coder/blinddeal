@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Environment & secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Build outputs
+dist/
+build/
+web/dist/
+server/dist/
+contracts/blinddeal-tee/target/
+
+# Local data / runtime state
+data/*.db
+data/*.json
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

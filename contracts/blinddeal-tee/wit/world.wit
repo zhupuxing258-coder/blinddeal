@@ -1,0 +1,30 @@
+package z:tenant-blinddeal@0.1.0;
+
+world tenant-blinddeal {
+    import host:tenant/tenant-context@2.0.0;
+    import host:interfaces/logging@2.4.0;
+    import host:interfaces/kv-store@2.4.0;
+
+    export contracts;
+}
+
+interface contracts {
+    record generic-input {
+        input: option<list<u8>>,
+        user-profile: option<list<u8>>,
+        context: option<list<u8>>,
+    }
+
+    /// Direct calls only. The session subject becomes party A.
+    create-room: func(req: generic-input) -> result<list<u8>, string>;
+    /// Direct calls only. Seal the subject's own mandate.
+    seal-mandate: func(req: generic-input) -> result<list<u8>, string>;
+    /// Direct calls only. Erase only the subject's mandate.
+    burn-mandate: func(req: generic-input) -> result<list<u8>, string>;
+    /// Either participant or their authorized agent can settle a ready room.
+    negotiate-room: func(req: generic-input) -> result<list<u8>, string>;
+    /// Participants and their authorized agents see only metadata and the receipt.
+    get-room-status: func(req: generic-input) -> result<list<u8>, string>;
+    /// Direct calls only. One private observation per subject and cohort.
+    submit-benchmark: func(req: generic-input) -> result<list<u8>, string>;
+}

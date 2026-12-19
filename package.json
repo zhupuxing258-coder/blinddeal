@@ -1,0 +1,29 @@
+{
+  "name": "blinddeal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BlindDeal — Confidential AI Agent Negotiation & Mutual-Match Protocol on Terminal 3 TEE",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace server run build && npm --workspace web run build",
+    "typecheck": "npm --workspace server run typecheck && npm --workspace web run typecheck",
+    "test": "npm --workspace server run test",
+    "t3n:setup": "npm --workspace server run t3n:setup",
+    "t3n:grant": "npm --workspace server run t3n:grant",
+    "t3n:fund": "npm --workspace server run t3n:fund",
+    "t3n:usage": "npm --workspace server run t3n:usage",
+    "t3n:verify": "npm --workspace server run t3n:verify"
+  },
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.49.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}
