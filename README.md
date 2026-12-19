@@ -2,6 +2,14 @@
 
 **Double-blind AI agent negotiation & mutual-match protocol inside Terminal 3 hardware Trusted Execution Environments (TEEs).**
 
+- **Live App (T3N Testnet):** https://blinddeal.onrender.com/
+- **Demo Video (55s 720p MP4):** https://github.com/zhupuxing258-coder/blinddeal/releases/download/v0.1.0/blinddeal-demo.mp4
+- **Live T3N Testnet Contract:** `z:92149a628b1ba1d19645f166e13f489008b358d8:blinddeal` (`contractId: 1322`, `v0.1.0`)
+- **Verified WASM SHA-256:** `3ada0a30ba0c86255da3bc96a56681080078e416629189a355f55d20fcfb7228`
+- **Live Traction Proof Dashboard:** https://blinddeal.onrender.com/analytics
+
+![BlindDeal Cryptographic Bearer-Bond Receipt](https://github.com/zhupuxing258-coder/blinddeal/releases/download/v0.1.0/blinddeal-card.png)
+
 > Built for the **Terminal 3 Build+Scale Agent Micro Grant** on DoraHacks.  
 > Negotiate salaries, freelance quotes, angel valuations, or co-founder splits without ever exposing your bottom line — not to the counterparty, not to the app server, and not even to your delegated AI agent.
 
