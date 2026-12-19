@@ -7,7 +7,8 @@ import { didSchema, sha256 } from './protocol.js'
 
 export const root = fileURLToPath(new URL('../../', import.meta.url))
 export const envPath = join(root, '.env')
-const wasmPath = join(root, 'contracts/blinddeal-tee/target/wasm32-wasip2/release/z_tenant_blinddeal.wasm')
+const targetWasmPath = join(root, 'contracts/blinddeal-tee/target/wasm32-wasip2/release/z_tenant_blinddeal.wasm')
+const artifactWasmPath = join(root, 'contracts/blinddeal-tee/artifacts/z_tenant_blinddeal.wasm')
 export function loadConfig(env: NodeJS.ProcessEnv = {
   ...(existsSync(envPath) ? parseEnv(readFileSync(envPath, 'utf8')) : {}), ...process.env,
 }) {
@@ -16,6 +17,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = {
   const apiKey = env.T3N_API_KEY?.trim() || ''
   const mode: 'live' | 'simulator' = setting === 'live' || (setting === 'auto' && !!apiKey) ? 'live' : 'simulator'
   const port = z.coerce.number().int().min(1).max(65535).parse(env.PORT || 8787)
+  const wasmPath = existsSync(targetWasmPath) ? targetWasmPath : artifactWasmPath
   const wasmCompiled = existsSync(wasmPath)
   const contractName = z.union([z.literal(''), z.string().regex(/^z:[0-9a-f]{40}:blinddeal$/)]).parse(env.BLINDDEAL_CONTRACT_NAME?.trim() || '')
   const agentDid = z.union([z.literal(''), didSchema]).parse(env.AGENT_DID?.trim() || '')
