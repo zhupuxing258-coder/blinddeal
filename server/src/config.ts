@@ -21,7 +21,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = {
   const wasmCompiled = existsSync(wasmPath)
   const contractName = z.union([z.literal(''), z.string().regex(/^z:[0-9a-f]{40}:blinddeal$/)]).parse(env.BLINDDEAL_CONTRACT_NAME?.trim() || '')
   const agentDid = z.union([z.literal(''), didSchema]).parse(env.AGENT_DID?.trim() || '')
-  const publicBaseUrl = z.string().url().regex(/^https?:\/\//).parse(env.PUBLIC_BASE_URL || 'http://localhost:' + port)
+  const publicBaseUrl = z.string().url().regex(/^https?:\/\//).parse(env.PUBLIC_BASE_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:' + port)
   return {
     setting, mode, environment, apiKey, port, publicBaseUrl: publicBaseUrl.replace(/\/+$/, ''),
     agentDid, agentApiKey: env.AGENT_API_KEY?.trim() || '',

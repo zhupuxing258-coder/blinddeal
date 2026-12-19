@@ -18,12 +18,10 @@ services:
       - key: T3N_API_KEY
         sync: false
       - key: AGENT_DID
-        sync: false
+        value: did:t3n:0381b51a3dce4543f56a5de0b6e98d8ccd2cfae3
       - key: AGENT_API_KEY
         sync: false
       - key: BLINDDEAL_CONTRACT_ID
-        sync: false
+        value: "1322"
       - key: BLINDDEAL_CONTRACT_NAME
-        sync: false
-      - key: PUBLIC_BASE_URL
-        sync: false
+        value: z:92149a628b1ba1d19645f166e13f489008b358d8:blinddeal
